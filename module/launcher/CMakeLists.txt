@@ -7,7 +7,7 @@ FetchContent_Declare(
     stela_dep
     SOURCE_SUBDIR build
     GIT_REPOSITORY https://github.com/byeolang/stela/
-    GIT_TAG 9e61ab0
+    GIT_TAG v0.1.8
     GIT_SHALLOW FALSE)
 FetchContent_MakeAvailable(stela_dep)
 
@@ -16,7 +16,7 @@ FetchContent_Declare(
     flagStacker_dep
     SOURCE_SUBDIR build
     GIT_REPOSITORY https://github.com/byeolang/flagStacker/
-    GIT_TAG v0.1.7
+    GIT_TAG v0.1.8
     GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(flagStacker_dep)
 
