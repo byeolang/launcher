@@ -7,7 +7,7 @@ FetchContent_Declare(
     stela_dep
     SOURCE_SUBDIR build
     GIT_REPOSITORY https://github.com/byeolang/stela/
-    GIT_TAG v0.1.8
+    GIT_TAG e503ad46414919be8ea1a72b9369c0705ba5272b
     GIT_SHALLOW FALSE)
 FetchContent_MakeAvailable(stela_dep)
 

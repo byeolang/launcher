@@ -83,7 +83,7 @@ namespace by {
             .err("toolchain not installed; run `install <ver>` first.").ret(false);
         WHEN(!_config).err("%s not loaded; run `use <ver>` first.", CONFIG_FILENAME).ret(false);
 
-        _config->add(new valStela(ver, KEY_USING_VER));
+        _config->put(new valStela(ver, KEY_USING_VER));
         return stelaWriter().writeFile(*_config, CONFIG_FILENAME);
     }
 
