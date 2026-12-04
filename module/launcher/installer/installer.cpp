@@ -1,6 +1,7 @@
 #include "launcher/installer/installer.hpp"
 
 #include "launcher/installer/curl.hpp"
+#include "launcher/installer/zip.hpp"
 
 namespace by {
     BY(DEF_ME(installer))
@@ -18,22 +19,11 @@ namespace by {
         return false;
     }
 
-    downloadRes me::_download(const std::string& url) const {
-        // TODO: put the toolchain zip, which has to land on a file, through
-        //       curl::downloadAsFile(). this only covers receiving into memory like
-        //       a manifest for now.
-        curl session;
-        curl::res got = session.downloadAsStr(url);
-
-        downloadRes res;
-        res.ok = got.has();
-        if(res.ok) res.data = *got;
-        return res;
+    curl::res me::_download(const std::string& url) const {
+        return curl().downloadAsStr(url);
     }
 
     nbool me::_unzip(const std::string& path) const {
-        // TODO: miniz 로 압축 해제.
-        (void)path;
-        return false;
+        return zip().unzip(path, ???);
     }
 }
