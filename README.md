@@ -62,6 +62,26 @@ All script you need for doing something on 'byeol' is just at builder.py.
 
 For more information, try "builder.py help"
 
+To build against local `stela` and `indep` checkouts instead of the pinned ones, point
+CMake's FetchContent at them:
+
+    cmake -DFETCHCONTENT_SOURCE_DIR_STELA_DEP=../stela \
+          -DFETCHCONTENT_SOURCE_DIR_INDEP_DEP=../indep build
+
+#### Using the launcher
+
+The launcher ships as `byeol`. It keeps `config.stela` and `toolchains/` in its own folder.
+
+    byeol list                  # installed toolchains, and the ones you can get
+    byeol install 0.2.13        # a release; 0.2.13-stable for another channel
+    byeol use 0.2.13            # makes it the active toolchain
+    byeol fmt a.by              # a program the active toolchain names gets the rest
+    byeol hello.by              # anything else goes to the toolchain's byeol
+
+The first run with nothing installed gets the latest release and uses it. The list comes
+from `listUrl` in `config.stela`, by default
+`https://raw.githubusercontent.com/byeolang/index/main/toolchains.stela`.
+
 #### Let's make something with byeol!
 
     Oh,... Ummmm. Not yet.
