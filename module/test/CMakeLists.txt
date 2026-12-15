@@ -27,9 +27,10 @@ add_executable(${moduleName} ${sources})
 # mock/curlMock.cc reaches the linker as an object file and libcurl as an archive
 # behind launcherLib, so the fake wins and curl.cpp runs against it unmodified.
 target_link_libraries(${moduleName}
-    PRIVATE launcherLib GTest::gmock GTest::gtest_main Threads::Threads)
+    PRIVATE launcherLib MINIZIP::minizip GTest::gmock GTest::gtest_main Threads::Threads)
 
-target_include_directories(${moduleName} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+FetchContent_GetProperties(minizip_dep)
+target_include_directories(${moduleName} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${minizip_dep_SOURCE_DIR})
 
 include(GoogleTest)
 gtest_discover_tests(${moduleName})
