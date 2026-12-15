@@ -54,8 +54,8 @@ namespace by {
         WHEN(!_config.load(_getConfigPath())) .ret(1);
         launchRequest req;
         launchStacker stack(req);
-        const flag& command = (a.empty() ? nullptr : stack.getCommand(a[0])) OR.ret(
-            _fail("unknown command `%s`.", a.empty() ? std::string() : a[0]));
+        // only a launcher command at the front makes the line ours; the rest goes to the toolchain.
+        const flag& command = (a.empty() ? nullptr : stack.getCommand(a[0])) OR.ret(exec(a));
         WHEN(a.size() < 1 + command.getArgCount()) .ret(_usage(a[0]));
 
         flagArgs rest(a);
@@ -118,6 +118,17 @@ namespace by {
         WHEN(!_config.save(_getConfigPath())) .ret(1);
         report::info("using %s", name.c_str());
         return 0;
+    }
+
+    nint me::exec(const args& a) {
+        const std::string& name = _config.getToolchain();
+        WHEN(name.empty()) .ret((report::fail("no toolchain is in use; run `byeol use <version>`."), 1));
+        toolchain chain;
+        WHEN(!chain.load((fs::path(_getToolchainsDir()) / name).string()))
+            .ret((report::fail("the toolchain in use, %s, can't run; install or use another.", name.c_str()), 1));
+
+        WHEN(!a.empty() && chain.has(a[0])) .ret(chain.run(a[0], args(a.begin() + 1, a.end())));
+        return chain.run(toolchain::CORE, a);
     }
 
     std::string me::_getToolchainsDir() const { return (fs::path(_home) / TOOLCHAINS).string(); }

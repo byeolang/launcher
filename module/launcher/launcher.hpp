@@ -36,6 +36,8 @@ namespace by {
         /** @param spec `0.2.13` for a release, `0.2.13-stable` for another channel. */
         nint install(const std::string& spec);
         nint use(const std::string& spec);
+        /** runs the program a[0] names, or the core with all of a. */
+        nint exec(const args& a);
 
     private:
         std::string _getToolchainsDir() const;

@@ -97,3 +97,50 @@ TEST_F(launcherTest, refusesAnUnreadableConfig) {
     std::ofstream(home / "config.stela") << "toolchain := {{{\n";
     EXPECT_EQ(run({"list"}), 1);
 }
+
+TEST_F(launcherTest, useWorksOffline) {
+    addRelease("0.2.12");
+    addRelease("0.2.13");
+    publish();
+    ASSERT_EQ(run({"install", "0.2.12"}), 0);
+    ASSERT_EQ(run({"install", "0.2.13"}), 0);
+    net.files.clear();
+    EXPECT_EQ(run({"use", "0.2.12"}), 0);
+    EXPECT_EQ(run({"x.by"}), 7);
+}
+
+TEST_F(launcherTest, aProgramNameGoesToThatProgram) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    EXPECT_EQ(run({"fmt", "a", "b"}), 7);
+    EXPECT_EQ(read(home / "ran-fmt.txt"), "a b\n");
+    EXPECT_EQ(run({"unknown", "a"}), 7);
+    EXPECT_EQ(read(home / "ran-byeol.txt"), "unknown a\n");
+}
+
+TEST_F(launcherTest, aCommandAfterTheFrontGoesToTheToolchain) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    EXPECT_EQ(run({"run.by", "list"}), 7);
+    EXPECT_EQ(read(home / "ran-byeol.txt"), "run.by list\n");
+    EXPECT_EQ(run({"--verbose", "install", "0.2.12"}), 7);
+    EXPECT_EQ(read(home / "ran-byeol.txt"), "--verbose install 0.2.12\n");
+}
+
+TEST_F(launcherTest, failsWhenNoneIsInUse) {
+    addRelease("0.2.13");
+    publish();
+    ASSERT_EQ(run({"install", "0.2.13"}), 0);
+    EXPECT_EQ(run({"x.by"}), 1);
+}
+
+TEST_F(launcherTest, failsWhenTheOneInUseIsGone) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    fs::remove_all(home / "toolchains" / nameOf("0.2.13"));
+    fs::create_directories(home / "toolchains" / nameOf("0.2.12"));
+    EXPECT_EQ(run({"x.by"}), 1);
+}
