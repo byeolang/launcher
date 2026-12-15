@@ -121,6 +121,8 @@ namespace by {
     }
 
     nint me::exec(const args& a) {
+        WHEN(_getInstalled().empty() && !_installLatest()) .ret(1);
+
         const std::string& name = _config.getToolchain();
         WHEN(name.empty()) .ret((report::fail("no toolchain is in use; run `byeol use <version>`."), 1));
         toolchain chain;
@@ -150,5 +152,16 @@ namespace by {
         std::string src;
         WHEN(!_from.getStr(_config.getListUrl(), src)) .ret(false);
         return out.parse(src);
+    }
+
+    nbool me::_installLatest() {
+        report::info("no toolchain is installed yet; getting the latest release.");
+        catalog list;
+        WHEN(!_fetch(list)) .ret(false);
+        const release& latest = list.getLatest(DEFAULT_CHANNEL, platform::getArch(), platform::getOs()) OR_DO {
+            return report::fail("no release for %s-%s yet.", platform::getArch().c_str(), platform::getOs().c_str());
+        };
+        WHEN(!installer(_from).install(latest, _getToolchainsDir())) .ret(false);
+        return use(_toSpec(latest)) == 0;
     }
 } // namespace by

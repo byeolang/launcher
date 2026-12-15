@@ -44,6 +44,7 @@ namespace by {
         std::string _getConfigPath() const;
         std::vector<std::string> _getInstalled() const;
         nbool _fetch(catalog& out);
+        nbool _installLatest();
 
     private:
         std::string _home;

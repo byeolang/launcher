@@ -144,3 +144,19 @@ TEST_F(launcherTest, failsWhenTheOneInUseIsGone) {
     fs::create_directories(home / "toolchains" / nameOf("0.2.12"));
     EXPECT_EQ(run({"x.by"}), 1);
 }
+
+TEST_F(launcherTest, firstRunInstallsTheLatestReleaseAndRunsIt) {
+    addRelease("0.2.12");
+    addRelease("0.2.13");
+    addRelease("0.3.0", "stable");
+    publish();
+    EXPECT_EQ(run({"hello.by", "--flag"}), 7);
+    EXPECT_EQ(read(home / "ran-byeol.txt"), "hello.by --flag\n");
+    EXPECT_EQ(listToolchains(), std::vector<std::string>{nameOf("0.2.13")});
+    EXPECT_NE(active().find("toolchain := \"" + nameOf("0.2.13") + "\""), std::string::npos);
+}
+
+TEST_F(launcherTest, firstRunFailsWithoutTheList) {
+    EXPECT_EQ(run({"hello.by"}), 1);
+    EXPECT_TRUE(listToolchains().empty());
+}
