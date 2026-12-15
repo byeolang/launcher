@@ -28,6 +28,7 @@ namespace by {
 
         nint err = mz_zip_reader_open_file(_handle, archivePath.c_str());
         WHEN(err != MZ_OK).err("failed to open %s: %d", archivePath.c_str(), err).ret(res(err));
+        WHEN(!_isContained()).ret((mz_zip_reader_close(_handle), res(MZ_PARAM_ERROR)));
 
         err = mz_zip_reader_save_all(_handle, destPath.c_str());
         // an archive holding no entry stops on the first walk, which leaves destPath
@@ -39,6 +40,26 @@ namespace by {
         mz_zip_reader_close(_handle);
         WHEN(err != MZ_OK).err("failed to extract %s: %d", archivePath.c_str(), err).ret(res(err));
         return res(destPath);
+    }
+
+    nbool me::_isContained() {
+        for(nint err = mz_zip_reader_goto_first_entry(_handle); err == MZ_OK;
+            err = mz_zip_reader_goto_next_entry(_handle)) {
+            mz_zip_file* info = nullptr;
+            WHEN(mz_zip_reader_entry_get_info(_handle, &info) != MZ_OK || !info).ret(false);
+            WHEN(mz_zip_attrib_is_symlink(info->external_fa, info->version_madeby) == MZ_OK)
+                .err("%s is a symlink.", info->filename)
+                .ret(false);
+
+            const std::string name = info->filename;
+            WHEN(name.empty() || name[0] == '/' || name.find('\\') != std::string::npos ||
+                name.find(':') != std::string::npos)
+                .err("%s isn't a relative path.", name.c_str())
+                .ret(false);
+            for(const std::filesystem::path& part: std::filesystem::path(name))
+                WHEN(part == "..").err("%s climbs out of the archive.", name.c_str()).ret(false);
+        }
+        return true;
     }
 
     void me::_rel() {

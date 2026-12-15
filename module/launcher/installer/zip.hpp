@@ -58,6 +58,8 @@ namespace by {
         res unzip(const std::string& archivePath, const std::string& destPath);
 
     private:
+        /** @return false when an entry could land outside the folder it's extracted into. */
+        nbool _isContained();
         void _rel();
 
     private:
