@@ -1,0 +1,99 @@
+#include "fixture/toolchainFixture.hpp"
+#include "launcher/launcher.hpp"
+
+using namespace by;
+
+namespace {
+    struct launcherTest: public toolchainFixture {
+        nint run(const args& a) { return launcher(home.string(), net).run(a); }
+
+        std::string active() { return read(home / "config.stela"); }
+
+        std::string nameOf(const std::string& spec, const std::string& channel = "release") {
+            return release::makeName(spec, channel, platform::getArch(), platform::getOs());
+        }
+
+        void installAndUse(const std::string& spec) {
+            ASSERT_EQ(run({"install", spec}), 0);
+            ASSERT_EQ(run({"use", spec}), 0);
+        }
+    };
+}
+
+TEST_F(launcherTest, installDoesntChangeTheActiveOne) {
+    addRelease("0.2.12");
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    ASSERT_EQ(run({"install", "0.2.12"}), 0);
+    EXPECT_NE(active().find(nameOf("0.2.13")), std::string::npos);
+    EXPECT_EQ(listToolchains().size(), 2);
+}
+
+TEST_F(launcherTest, installTakesAChannel) {
+    addRelease("0.3.0", "stable");
+    publish();
+    EXPECT_EQ(run({"install", "0.3.0-stable"}), 0);
+    EXPECT_EQ(listToolchains(), std::vector<std::string>{nameOf("0.3.0", "stable")});
+}
+
+TEST_F(launcherTest, installRefusesWhatTheListLacks) {
+    addRelease("0.2.13");
+    publish();
+    EXPECT_EQ(run({"install", "0.2.14"}), 1);
+    EXPECT_EQ(run({"install", "0.2.13-stable"}), 1);
+    EXPECT_EQ(run({"install", "latest"}), 2);
+    EXPECT_EQ(run({"install"}), 2);
+}
+
+TEST_F(launcherTest, useKeepsTheRestOfTheConfig) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    EXPECT_NE(active().find(LIST_URL), std::string::npos);
+}
+
+TEST_F(launcherTest, useNeedsAnInstalledOne) {
+    addRelease("0.2.13");
+    publish();
+    EXPECT_EQ(run({"use", "0.2.13"}), 1);
+    EXPECT_EQ(active().find("toolchain :="), std::string::npos);
+}
+
+TEST_F(launcherTest, listShowsInstalledOnesOffline) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    net.files.clear();
+    ::testing::internal::CaptureStdout();
+    EXPECT_EQ(run({"list"}), 0);
+    std::string out = ::testing::internal::GetCapturedStdout();
+    EXPECT_NE(out.find("* " + nameOf("0.2.13")), std::string::npos);
+    EXPECT_NE(out.find("can't get the list"), std::string::npos);
+}
+
+TEST_F(launcherTest, listMarksWhatIsInstalled) {
+    addRelease("0.2.12");
+    addRelease("0.2.13");
+    publish();
+    ASSERT_EQ(run({"install", "0.2.12"}), 0);
+    ::testing::internal::CaptureStdout();
+    EXPECT_EQ(run({"list"}), 0);
+    std::string out = ::testing::internal::GetCapturedStdout();
+    EXPECT_NE(out.find("0.2.12          installed"), std::string::npos);
+    EXPECT_LT(out.find("0.2.13"), out.find("0.2.12          installed"));
+}
+
+TEST_F(launcherTest, refusesWhatACommandDoesntTake) {
+    addRelease("0.2.13");
+    publish();
+    EXPECT_EQ(run({"list", "extra"}), 2);
+    EXPECT_EQ(run({"install", "0.2.13", "use", "0.2.13"}), 2);
+    EXPECT_EQ(run({"use"}), 2);
+    EXPECT_TRUE(listToolchains().empty());
+}
+
+TEST_F(launcherTest, refusesAnUnreadableConfig) {
+    std::ofstream(home / "config.stela") << "toolchain := {{{\n";
+    EXPECT_EQ(run({"list"}), 1);
+}

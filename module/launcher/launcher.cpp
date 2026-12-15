@@ -1,0 +1,143 @@
+#include "launcher/launcher.hpp"
+#include "launcher/catalog/catalog.hpp"
+#include "launcher/flag/launchStacker.hpp"
+#include "launcher/installer/downloadable.hpp"
+#include "launcher/installer/installer.hpp"
+#include "launcher/platform.hpp"
+#include "launcher/report.hpp"
+
+#include <stela/ast/verStela.hpp>
+
+#include <algorithm>
+#include <filesystem>
+#include <regex>
+
+namespace by {
+
+    BY(DEF_ME(launcher))
+
+    namespace fs = std::filesystem;
+
+    namespace {
+        constexpr const nchar* DEFAULT_CHANNEL = "release";
+
+        nbool _parseSpec(const std::string& spec, std::string& ver, std::string& channel) {
+            static const std::regex FORM("([0-9]+\\.[0-9]+\\.[0-9]+)(-([a-z0-9]+))?");
+            std::smatch m;
+            WHEN(!std::regex_match(spec, m, FORM))
+                .ret(report::fail("`%s` isn't a version like 0.2.13 or 0.2.13-stable.", spec.c_str()));
+            ver = m[1];
+            channel = m[3].matched ? std::string(m[3]) : DEFAULT_CHANNEL;
+            return true;
+        }
+
+        std::string _toSpec(const release& r) { return r.channel == DEFAULT_CHANNEL ? r.ver : r.ver + "-" + r.channel; }
+
+        std::string _getNameOf(const std::string& ver, const std::string& channel) {
+            return release::makeName(ver, channel, platform::getArch(), platform::getOs());
+        }
+
+        nint _usage(const std::string& command) {
+            report::fail("usage: byeol %s <version>", command.c_str());
+            return 2;
+        }
+
+        nint _fail(const nchar* fmt, const std::string& arg) {
+            report::fail(fmt, arg.c_str());
+            return 2;
+        }
+    }
+
+    me::launcher(const std::string& home, downloadable& from): _home(home), _from(from) {}
+
+    nint me::run(const args& a) {
+        WHEN(!_config.load(_getConfigPath())) .ret(1);
+        launchRequest req;
+        launchStacker stack(req);
+        const flag& command = (a.empty() ? nullptr : stack.getCommand(a[0])) OR.ret(
+            _fail("unknown command `%s`.", a.empty() ? std::string() : a[0]));
+        WHEN(a.size() < 1 + command.getArgCount()) .ret(_usage(a[0]));
+
+        flagArgs rest(a);
+        stack.take(rest);
+        WHEN(!rest.empty()) .ret(_fail("unexpected `%s`.", rest[0]));
+        WHEN(!req.error.empty()) .ret(_fail("%s", req.error));
+        WHEN(req.command == "list") .ret(list());
+        WHEN(req.command == "install") .ret(install(req.ver));
+        return use(req.ver);
+    }
+
+    nint me::list() {
+        const std::vector<std::string> installed = _getInstalled();
+        report::info("installed:");
+        if(installed.empty()) report::info("  (none)");
+        for(const std::string& name: installed)
+            report::info("%s %s", name == _config.getToolchain() ? "*" : " ", name.c_str());
+
+        report::info("available for %s-%s:", platform::getArch().c_str(), platform::getOs().c_str());
+        catalog list;
+        WHEN(!_fetch(list)) .ret((report::info("  (can't get the list)"), 0));
+
+        releases found = list.getFor(platform::getArch(), platform::getOs());
+        std::sort(found.begin(), found.end(),
+            [](const release& a, const release& b) { return verStela(a.ver) > verStela(b.ver); });
+        if(found.empty()) report::info("  (none)");
+        for(const release& r: found) {
+            nbool has = std::find(installed.begin(), installed.end(), r.name) != installed.end();
+            report::info("  %-16s%s", _toSpec(r).c_str(), has ? "installed" : "");
+        }
+        return 0;
+    }
+
+    nint me::install(const std::string& spec) {
+        std::string ver, channel;
+        WHEN(!_parseSpec(spec, ver, channel)) .ret(2);
+        WHEN(fs::exists(fs::path(_getToolchainsDir()) / _getNameOf(ver, channel)))
+            .ret((report::info("%s is already installed.", spec.c_str()), 0));
+
+        catalog list;
+        WHEN(!_fetch(list)) .ret(1);
+        const release& found = list.find(ver, channel, platform::getArch(), platform::getOs()) OR_DO {
+            report::fail("no toolchain %s for %s-%s.", spec.c_str(), platform::getArch().c_str(),
+                platform::getOs().c_str());
+            return 1;
+        };
+        return installer(_from).install(found, _getToolchainsDir()) ? 0 : 1;
+    }
+
+    nint me::use(const std::string& spec) {
+        std::string ver, channel;
+        WHEN(!_parseSpec(spec, ver, channel)) .ret(2);
+        const std::string name = _getNameOf(ver, channel);
+        toolchain chain;
+        WHEN(!fs::exists(fs::path(_getToolchainsDir()) / name))
+            .ret((report::fail("%s isn't installed; run `byeol install %s` first.", spec.c_str(), spec.c_str()), 1));
+        WHEN(!chain.load((fs::path(_getToolchainsDir()) / name).string())) .ret(1);
+
+        _config.setToolchain(name);
+        WHEN(!_config.save(_getConfigPath())) .ret(1);
+        report::info("using %s", name.c_str());
+        return 0;
+    }
+
+    std::string me::_getToolchainsDir() const { return (fs::path(_home) / TOOLCHAINS).string(); }
+
+    std::string me::_getConfigPath() const { return (fs::path(_home) / CONFIG).string(); }
+
+    std::vector<std::string> me::_getInstalled() const {
+        std::vector<std::string> out;
+        std::error_code ec;
+        for(const fs::directory_entry& e: fs::directory_iterator(_getToolchainsDir(), ec)) {
+            const std::string name = e.path().filename().string();
+            if(e.is_directory() && name[0] != '.') out.push_back(name);
+        }
+        std::sort(out.begin(), out.end());
+        return out;
+    }
+
+    nbool me::_fetch(catalog& out) {
+        std::string src;
+        WHEN(!_from.getStr(_config.getListUrl(), src)) .ret(false);
+        return out.parse(src);
+    }
+} // namespace by

@@ -1,0 +1,51 @@
+/** @file */
+#pragma once
+
+#include "launcher/config.hpp"
+#include "launcher/toolchain/toolchain.hpp"
+
+namespace by {
+
+    class catalog;
+    class downloadable;
+
+    /**
+     * @ingroup launcher
+     * @brief the `byeol` command: manages toolchains and hands every other command to one
+     * @details home is the launcher's own folder. it holds config.stela and toolchains/.
+     * @code
+     *  curlDownloader net;
+     *  return launcher(home, net).run(args);
+     * @endcode
+     */
+    class _nout launcher {
+        BY(ME(launcher))
+
+    public:
+        static constexpr const nchar* TOOLCHAINS = "toolchains";
+        static constexpr const nchar* CONFIG = "config.stela";
+
+    public:
+        launcher(const std::string& home, downloadable& from);
+
+    public:
+        /** @return the exit code for the process. */
+        nint run(const args& a);
+
+        nint list();
+        /** @param spec `0.2.13` for a release, `0.2.13-stable` for another channel. */
+        nint install(const std::string& spec);
+        nint use(const std::string& spec);
+
+    private:
+        std::string _getToolchainsDir() const;
+        std::string _getConfigPath() const;
+        std::vector<std::string> _getInstalled() const;
+        nbool _fetch(catalog& out);
+
+    private:
+        std::string _home;
+        downloadable& _from;
+        config _config;
+    };
+} // namespace by
