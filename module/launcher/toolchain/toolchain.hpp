@@ -59,4 +59,4 @@ namespace by {
         std::string _os;
         std::map<std::string, std::string> _programs;
     };
-}
+} // namespace by

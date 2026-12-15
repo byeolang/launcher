@@ -22,10 +22,10 @@ namespace by {
 
     nbool me::load(const std::string& path) {
         std::error_code ec;
-        WHEN(!std::filesystem::exists(path, ec)).ret(true);
+        WHEN(!std::filesystem::exists(path, ec)) .ret(true);
 
         tstr<stela> root = stelaParser().parseFromFile(path);
-        WHEN(!root).ret(report::fail("can't read %s; fix or delete it.", path.c_str()));
+        WHEN(!root) .ret(report::fail("can't read %s; fix or delete it.", path.c_str()));
         _root = root;
         _toolchain = _root->sub(KEY_TOOLCHAIN).asStr();
         _listUrl = _root->sub(KEY_LIST_URL).asStr();
@@ -35,7 +35,7 @@ namespace by {
     nbool me::save(const std::string& path) {
         _root->del(KEY_TOOLCHAIN);
         _root->put(*new strStela(_toolchain, KEY_TOOLCHAIN));
-        WHEN(!stelaWriter().writeFile(*_root, path)).ret(report::fail("can't write %s.", path.c_str()));
+        WHEN(!stelaWriter().writeFile(*_root, path)) .ret(report::fail("can't write %s.", path.c_str()));
         return true;
     }
 
@@ -44,4 +44,4 @@ namespace by {
     void me::setToolchain(const std::string& name) { _toolchain = name; }
 
     const std::string& me::getListUrl() const { return _listUrl.empty() ? DEFAULT_LIST_URL : _listUrl; }
-}
+} // namespace by

@@ -67,4 +67,4 @@ namespace by {
     private:
         CURL* _handle;
     };
-}
+} // namespace by

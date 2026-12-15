@@ -26,6 +26,7 @@ namespace by {
         class globalCurl {
         public:
             globalCurl() { curl_global_init(CURL_GLOBAL_DEFAULT); }
+
             ~globalCurl() { curl_global_cleanup(); }
         };
 
@@ -41,11 +42,11 @@ namespace by {
         // the transfer, like on a full disk.
         std::size_t _onWriteToFile(nchar* ptr, std::size_t size, std::size_t nmemb, void* out) {
             std::ofstream* dest = (std::ofstream*) out;
-            dest->write(ptr, (std::streamsize) (size * nmemb));
+            dest->write(ptr, (std::streamsize)(size * nmemb));
             if(!*dest) return 0;
             return size * nmemb;
         }
-    }
+    } // namespace
 
     me::curl(): _handle(nullptr) {
         // a ctor can't use the WHEN macro. isValid() reports a failed handle instead.
@@ -58,21 +59,21 @@ namespace by {
     nbool me::isValid() const { return _handle != nullptr; }
 
     me::res me::downloadAsStr(const std::string& url) {
-        WHEN(!isValid()).err("curl handle isn't ready.").ret(res(CURLE_FAILED_INIT));
+        WHEN(!isValid()) .err("curl handle isn't ready.").ret(res(CURLE_FAILED_INIT));
 
         // the head of a cut transfer stays on out and gets dropped with it. handing it
         // over would make the caller take it for a whole response.
         std::string out;
         CURLcode code = _run(url, _onWriteToStr, &out);
-        WHEN(code != CURLE_OK).ret(res(code));
+        WHEN(code != CURLE_OK) .ret(res(code));
         return res(out);
     }
 
     me::res me::downloadAsFile(const std::string& url, const std::string& path) {
-        WHEN(!isValid()).err("curl handle isn't ready.").ret(res(CURLE_FAILED_INIT));
+        WHEN(!isValid()) .err("curl handle isn't ready.").ret(res(CURLE_FAILED_INIT));
 
         std::ofstream file(path, std::ios::binary);
-        WHEN(!file).err("failed to open %s to write.", path.c_str()).ret(res(CURLE_WRITE_ERROR));
+        WHEN(!file) .err("failed to open %s to write.", path.c_str()).ret(res(CURLE_WRITE_ERROR));
 
         CURLcode code = _run(url, _onWriteToFile, &file);
         // the buffered tail is still on its way out, and losing it leaves the file short
@@ -80,7 +81,7 @@ namespace by {
         // closing here covers the removal below too.
         file.close();
         if(code == CURLE_OK && !file) code = CURLE_WRITE_ERROR;
-        WHEN(code == CURLE_OK).ret(res(path));
+        WHEN(code == CURLE_OK) .ret(res(path));
 
         // leaving a half received file makes the next run take it for a whole one.
         std::error_code ec;
@@ -104,14 +105,14 @@ namespace by {
         curl_easy_setopt(_handle, CURLOPT_WRITEDATA, sink);
 
         CURLcode code = curl_easy_perform(_handle);
-        WHEN(code != CURLE_OK).err("transfer failed: %s", curl_easy_strerror(code)).ret(code);
+        WHEN(code != CURLE_OK) .err("transfer failed: %s", curl_easy_strerror(code)).ret(code);
         return code;
     }
 
     void me::_rel() {
-        WHEN(!isValid()).ret();
+        WHEN(!isValid()) .ret();
 
         curl_easy_cleanup(_handle);
         _handle = nullptr;
     }
-}
+} // namespace by

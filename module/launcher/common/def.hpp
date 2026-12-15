@@ -7,10 +7,10 @@
 // these have to be defined before anything includes <windows.h>, so common.hpp
 // includes this file ahead of dep.hpp.
 #ifdef _WIN32
-#   ifndef WIN32_LEAN_AND_MEAN
-#      define WIN32_LEAN_AND_MEAN
-#   endif
-#   ifndef NOMINMAX
-#      define NOMINMAX
-#   endif
+#    ifndef WIN32_LEAN_AND_MEAN
+#        define WIN32_LEAN_AND_MEAN
+#    endif
+#    ifndef NOMINMAX
+#        define NOMINMAX
+#    endif
 #endif
