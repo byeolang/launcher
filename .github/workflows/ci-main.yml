@@ -238,8 +238,35 @@ jobs:
         brew uninstall --force cmake || true
         brew install cmake wget graphviz
 
+    # stela, fetched at configure time, generates its parser with bison 3.8+.
+    - name: cache Bison binary
+      uses: actions/cache@v4
+      id: bison-binary-cache
+      with:
+        path: |
+          /usr/local/bin/bison
+          /usr/local/lib/liby.a
+          /usr/local/share/bison
+          /usr/local/share/man/man1/bison.1
+        key: ${{ runner.os }}-bison-binary-3.8.2
+
+    - name: install Flex and Bison
+      run: |
+        brew install bison flex
+        if [ "${{ steps.bison-binary-cache.outputs.cache-hit }}" != "true" ]; then
+          wget http://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.gz
+          tar -zxf bison-3.8.2.tar.gz
+          cd bison-3.8.2
+          ./configure
+          make -j"$(sysctl -n hw.ncpu)"
+          sudo make install
+          cd ..
+          rm -rf bison-3.8.2 bison-3.8.2.tar.gz
+        fi
+
     - name: build in release mode & test current codes.
       run: |
+        export PATH="$PATH:/usr/local/opt/flex/bin:/usr/local/opt/bison/bin"
         export C=clang CXX=clang++ PYTHON=$(which python3)
         $PYTHON ${{github.workspace}}/build/builder.py rel --ignore-tidy
         $PYTHON ${{github.workspace}}/build/builder.py test --ignore-tidy
@@ -274,6 +301,26 @@ jobs:
     - name: install apps from choco
       run: |
         choco install -y wget unzip 7zip
+
+    # stela, fetched at configure time, generates its parser with bison.
+    - name: cache FlexBison zip
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.workspace }}\flex_bison\flex_bison.zip
+        key: ${{ runner.os }}-flexbison-2.5.25
+
+    - name: install Flex and Bison
+      shell: pwsh
+      run: |
+        $dir = "${{ github.workspace }}\flex_bison"
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        if (-Not (Test-Path "$dir\flex_bison.zip")) {
+          Invoke-WebRequest -Uri "https://github.com/lexxmark/winflexbison/releases/download/v2.5.25/win_flex_bison-2.5.25.zip" -OutFile "$dir\flex_bison.zip"
+        }
+        Expand-Archive -Force "$dir\flex_bison.zip" -DestinationPath $dir
+        Rename-Item "$dir\win_flex.exe" flex.exe
+        Rename-Item "$dir\win_bison.exe" bison.exe
+        Add-Content $env:GITHUB_PATH $dir
 
     - name: build in release mode
       run: |
