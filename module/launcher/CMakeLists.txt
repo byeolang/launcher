@@ -119,9 +119,10 @@ endforeach(e)
 
 # test-facing static library of the launcher logic
 add_library(${libName} ${libSources})
-target_include_directories(${libName} PRIVATE ${minizip_dep_SOURCE_DIR})
+# public: launcher headers expose stela, curl and minizip types to the tests.
+target_include_directories(${libName} PUBLIC ${minizip_dep_SOURCE_DIR})
 target_link_libraries(${libName}
-    PRIVATE ${libraries} stela flagStacker MINIZIP::minizip CURL::libcurl)
+    PUBLIC ${libraries} stela flagStacker MINIZIP::minizip CURL::libcurl)
 install(TARGETS ${libName} DESTINATION ${CMAKE_INSTALL_PREFIX}/bin PERMISSIONS
     OWNER_WRITE OWNER_READ OWNER_EXECUTE
     GROUP_READ GROUP_EXECUTE
