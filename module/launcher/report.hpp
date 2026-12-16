@@ -14,7 +14,7 @@ namespace by {
      * @details clog adds file and line for developers; a command line user only needs the
      *          message.
      */
-    class _nout report {
+    class report {
         BY(ME(report))
 
     public:

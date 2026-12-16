@@ -12,7 +12,7 @@ namespace by {
      * @brief where the launcher gets the list and the zips from
      * @details an interface so tests can serve files without a network.
      */
-    class _nout downloadable {
+    class downloadable {
     public:
         virtual ~downloadable() = default;
 

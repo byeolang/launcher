@@ -13,7 +13,7 @@ namespace by {
      * @details decided at compile time: a launcher binary is built per platform, so the
      *          toolchain it should fetch is the one built for the same platform.
      */
-    class _nout platform {
+    class platform {
         BY(ME(platform))
 
     public:

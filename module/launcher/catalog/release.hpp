@@ -12,7 +12,7 @@ namespace by {
      * @ingroup launcher
      * @brief one downloadable toolchain, as toolchains.stela lists it
      */
-    struct _nout release {
+    struct release {
         /** @return `byeol-{ver}-{channel}-{arch}-{os}`, the zip, its top folder and the install folder. */
         static std::string makeName(const std::string& ver, const std::string& channel, const std::string& arch,
             const std::string& os);

@@ -26,7 +26,7 @@ namespace by {
      *      path := "./byeol"
      * @endcode
      */
-    class _nout toolchain {
+    class toolchain {
         BY(ME(toolchain))
 
     public:

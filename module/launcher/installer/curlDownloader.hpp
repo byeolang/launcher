@@ -7,7 +7,7 @@
 namespace by {
 
     /** @ingroup launcher */
-    class _nout curlDownloader: public downloadable {
+    class curlDownloader: public downloadable {
         BY(ME(curlDownloader, downloadable))
 
     public:

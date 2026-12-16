@@ -18,7 +18,7 @@ namespace by {
      *  return launcher(home, net).run(args);
      * @endcode
      */
-    class _nout launcher {
+    class launcher {
         BY(ME(launcher))
 
     public:

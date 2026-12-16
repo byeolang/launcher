@@ -23,7 +23,7 @@ namespace by {
      *  WHEN(!done.has()).err("unzip failed: %d", done.getErr()).ret(false);
      * @endcode
      */
-    class _nout zip {
+    class zip {
         BY(ME(zip))
 
     public:

@@ -17,7 +17,7 @@ namespace by {
      *  const release& r = c.find("0.2.13", "release", platform::getArch(), platform::getOs()) OR.ret(false);
      * @endcode
      */
-    class _nout catalog {
+    class catalog {
         BY(ME(catalog))
 
     public:

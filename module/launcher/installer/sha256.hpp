@@ -17,7 +17,7 @@ namespace by {
      *  WHEN(hex != expected).ret(report::fail("checksum mismatch"));
      * @endcode
      */
-    class _nout sha256 {
+    class sha256 {
         BY(ME(sha256))
 
     public:

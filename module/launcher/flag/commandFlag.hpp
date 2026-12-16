@@ -9,7 +9,7 @@ namespace by {
      * @ingroup launcher
      * @brief a launcher command such as `install <version>`
      */
-    class _nout commandFlag: public flag {
+    class commandFlag: public flag {
         BY(ME(commandFlag, flag))
 
     public:

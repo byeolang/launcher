@@ -13,7 +13,7 @@ namespace by {
      * @details flags only record into this; the launcher acts once every argument was read,
      *          so an option after the command still applies to it.
      */
-    struct _nout launchRequest {
+    struct launchRequest {
         std::string command;
         /** the `<version>` of install and use. */
         std::string ver;

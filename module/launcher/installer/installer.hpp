@@ -14,7 +14,7 @@ namespace by {
      *          only after every check passed, so a failed or cut install leaves no toolchain
      *          folder behind. the `.tmp-*` folder is removed either way.
      */
-    class _nout installer {
+    class installer {
         BY(ME(installer))
 
     public:

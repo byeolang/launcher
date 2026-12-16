@@ -14,7 +14,7 @@ namespace by {
      * @brief config.stela beside the launcher: the active toolchain and where the list lives
      * @details save() rewrites only `toolchain`, so whatever else a user put in the file stays.
      */
-    class _nout config {
+    class config {
         BY(ME(config))
 
     public:

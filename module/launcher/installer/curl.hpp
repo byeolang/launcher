@@ -19,7 +19,7 @@ namespace by {
      *  WHEN(!manifest.has()).err("%s", curl_easy_strerror(manifest.getErr())).ret(false);
      * @endcode
      */
-    class _nout curl {
+    class curl {
         BY(ME(curl))
 
     public:

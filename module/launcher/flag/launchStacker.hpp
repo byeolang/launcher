@@ -11,7 +11,7 @@ namespace by {
      * @details only used when the first argument is a launcher command: anything else belongs to
      *          the toolchain, its options included, so no launcher option may take it.
      */
-    class _nout launchStacker: public stacker {
+    class launchStacker: public stacker {
         BY(ME(launchStacker, stacker))
 
     public:
