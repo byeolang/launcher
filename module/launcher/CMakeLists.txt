@@ -2,6 +2,15 @@ CMAKE_MINIMUM_REQUIRED(VERSION 3.14)
 
 include(FetchContent) # requires 3.14
 
+# indep: declared ahead of stela, which fetches indep v0.1.2: the first declaration wins.
+# getExecPath() gives the launcher its home, and works on windows from 2ff4d16.
+FetchContent_Declare(
+    indep_dep
+    SOURCE_SUBDIR build
+    GIT_REPOSITORY https://github.com/byeolang/indep/
+    GIT_TAG 2ff4d165e5d300abf9bc49729d86188781c1f2e4
+    GIT_SHALLOW FALSE)
+
 # stela:
 FetchContent_Declare(
     stela_dep
