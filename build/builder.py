@@ -687,29 +687,6 @@ def _make(msbuild, make):
 
     printOk("done")
 
-def _checkGTest(git, cmake, make):
-    global externalDir, generator
-
-    dir = os.path.join(externalDir, "googletest")
-    printInfoEnd("checking googletest repo at " + externalDir + "...")
-    if _hasDir(dir):
-        printOk("repo found. skip installing it.")
-        return
-
-    _makeDir(dir)
-    system(f"{git.binary} clone https://github.com/google/googletest " + dir)
-    originDir = os.getcwd()
-    os.chdir(dir)
-
-    targetDir = os.path.join(dir, "CMakeLists.txt -G \"" + generator + "\"")
-    system(f"{cmake.binary} {targetDir}")
-    if not isWindow():
-        system(f"sudo {make.binary} install")
-
-    os.chdir(originDir)
-    printOk("installed.")
-    _cleanIntermediates()
-
 def _makeDir(dir):
     try:
         if not os.path.exists(dir):
@@ -737,7 +714,6 @@ def build(incVer, ignore_tidy=False):
     if checkDependencies(deps):
         return -1
 
-    _checkGTest(git, cmake, make)
     if incVer:
         _injectBuildInfo()
         if _createMakefiles(cmake):
