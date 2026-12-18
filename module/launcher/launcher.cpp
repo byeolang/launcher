@@ -123,17 +123,21 @@ namespace by {
     nint me::install(const std::string& spec) {
         std::string ver, channel;
         WHEN(!_parseSpec(spec, ver, channel)) .ret(2);
-        WHEN(fs::exists(fs::path(_getToolchainsDir()) / _getNameOf(ver, channel)))
-            .ret((report::info("%s is already installed.", spec.c_str()), 0));
-
-        catalog list;
-        WHEN(!_fetch(list)) .ret(1);
-        const release& found = list.find(ver, channel, platform::getArch(), platform::getOs()) OR_DO {
-            report::fail("no toolchain %s for %s-%s.", spec.c_str(), platform::getArch().c_str(),
-                platform::getOs().c_str());
-            return 1;
-        };
-        return installer(_from).install(found, _getToolchainsDir()) ? 0 : 1;
+        if(fs::exists(fs::path(_getToolchainsDir()) / _getNameOf(ver, channel)))
+            report::info("%s is already installed.", spec.c_str());
+        else {
+            catalog list;
+            WHEN(!_fetch(list)) .ret(1);
+            const release& found = list.find(ver, channel, platform::getArch(), platform::getOs()) OR_DO {
+                report::fail("no toolchain %s for %s-%s.", spec.c_str(), platform::getArch().c_str(),
+                    platform::getOs().c_str());
+                return 1;
+            };
+            WHEN(!installer(_from).install(found, _getToolchainsDir())) .ret(1);
+        }
+        // the first one would otherwise sit unused until `byeol use`, and nothing could run.
+        WHEN(_config.getToolchain().empty()) .ret(use(spec));
+        return 0;
     }
 
     nint me::use(const std::string& spec) {
@@ -178,7 +182,8 @@ namespace by {
 
         // help shouldn't download anything, so it doesn't install the latest like exec() does.
         const std::string& name = _config.getToolchain();
-        WHEN(name.empty()) .ret((report::info("\nno toolchain is in use; its help comes once one is."), 0));
+        WHEN(name.empty())
+            .ret((report::info("\nno toolchain is in use; `byeol use <version>` adds its help here."), 0));
         report::info("\n%s:", name.c_str());
         return _run(a);
     }

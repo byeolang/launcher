@@ -89,7 +89,7 @@ TEST_F(launcherTest, listMarksWhatIsInstalled) {
     ::testing::internal::CaptureStdout();
     EXPECT_EQ(run({"list"}), 0);
     std::string out = ::testing::internal::GetCapturedStdout();
-    EXPECT_NE(out.find("  0.2.12          installed"), std::string::npos);
+    EXPECT_NE(out.find("* 0.2.12          installed"), std::string::npos);
     EXPECT_LT(out.find("0.2.13"), out.find("0.2.12          installed"));
     EXPECT_EQ(out.find(nameOf("0.2.12")), std::string::npos);
 }
@@ -173,10 +173,29 @@ TEST_F(launcherTest, aCommandAfterTheFrontGoesToTheToolchain) {
     EXPECT_EQ(read(home / "ran-byeol.txt"), "--verbose install 0.2.12\n");
 }
 
+TEST_F(launcherTest, installUsesTheFirstOne) {
+    addRelease("0.2.13");
+    publish();
+    ASSERT_EQ(run({"install", "0.2.13"}), 0);
+    EXPECT_NE(active().find("toolchain := \"" + nameOf("0.2.13") + "\""), std::string::npos);
+    EXPECT_EQ(run({"x.by"}), 7);
+}
+
+TEST_F(launcherTest, installUsesAnInstalledOneWhenNoneIsInUse) {
+    addRelease("0.2.13");
+    publish();
+    ASSERT_EQ(run({"install", "0.2.13"}), 0);
+    std::ofstream(home / "config.stela") << "listUrl := \"" << LIST_URL << "\"\n";
+    net.files.clear();
+    EXPECT_EQ(run({"install", "0.2.13"}), 0);
+    EXPECT_NE(active().find("toolchain := \"" + nameOf("0.2.13") + "\""), std::string::npos);
+}
+
 TEST_F(launcherTest, failsWhenNoneIsInUse) {
     addRelease("0.2.13");
     publish();
     ASSERT_EQ(run({"install", "0.2.13"}), 0);
+    std::ofstream(home / "config.stela") << "listUrl := \"" << LIST_URL << "\"\n";
     EXPECT_EQ(run({"x.by"}), 1);
 }
 

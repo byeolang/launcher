@@ -34,7 +34,10 @@ namespace by {
         nint run(const args& a);
 
         nint list();
-        /** @param spec `0.2.13` for a release, `0.2.13-stable` for another channel. */
+        /**
+         * @param spec `0.2.13` for a release, `0.2.13-stable` for another channel.
+         * @details uses it only when none is in use, so it never changes the active one.
+         */
         nint install(const std::string& spec);
         nint use(const std::string& spec);
         /** refuses the toolchain in use, so the launcher always has one to run. */
