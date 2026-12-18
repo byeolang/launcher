@@ -77,7 +77,7 @@ TEST_F(launcherTest, listShowsInstalledOnesOffline) {
     ::testing::internal::CaptureStdout();
     EXPECT_EQ(run({"list"}), 0);
     std::string out = ::testing::internal::GetCapturedStdout();
-    EXPECT_NE(out.find("* " + nameOf("0.2.13")), std::string::npos);
+    EXPECT_NE(out.find("* 0.2.13          installed"), std::string::npos);
     EXPECT_NE(out.find("can't get the list"), std::string::npos);
 }
 
@@ -89,8 +89,23 @@ TEST_F(launcherTest, listMarksWhatIsInstalled) {
     ::testing::internal::CaptureStdout();
     EXPECT_EQ(run({"list"}), 0);
     std::string out = ::testing::internal::GetCapturedStdout();
-    EXPECT_NE(out.find("0.2.12          installed"), std::string::npos);
+    EXPECT_NE(out.find("  0.2.12          installed"), std::string::npos);
     EXPECT_LT(out.find("0.2.13"), out.find("0.2.12          installed"));
+    EXPECT_EQ(out.find(nameOf("0.2.12")), std::string::npos);
+}
+
+TEST_F(launcherTest, listShowsAnInstalledOneTheListDropped) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    releases.clear();
+    addRelease("0.2.14");
+    publish();
+    ::testing::internal::CaptureStdout();
+    EXPECT_EQ(run({"list"}), 0);
+    std::string out = ::testing::internal::GetCapturedStdout();
+    EXPECT_NE(out.find("  0.2.14"), std::string::npos);
+    EXPECT_NE(out.find("* 0.2.13          installed"), std::string::npos);
 }
 
 TEST_F(launcherTest, refusesWhatACommandDoesntTake) {

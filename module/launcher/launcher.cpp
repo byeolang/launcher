@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <map>
 #include <regex>
 
 namespace by {
@@ -31,7 +32,27 @@ namespace by {
             return true;
         }
 
-        std::string _toSpec(const release& r) { return r.channel == DEFAULT_CHANNEL ? r.ver : r.ver + "-" + r.channel; }
+        std::string _toSpec(const std::string& ver, const std::string& channel) {
+            return channel == DEFAULT_CHANNEL ? ver : ver + "-" + channel;
+        }
+
+        std::string _toSpec(const release& r) { return _toSpec(r.ver, r.channel); }
+
+        nbool _parseName(const std::string& name, std::string& ver, std::string& channel) {
+            static const std::regex FORM("byeol-([0-9]+\\.[0-9]+\\.[0-9]+)-([a-z0-9]+)-.+");
+            std::smatch m;
+            WHEN(!std::regex_match(name, m, FORM)) .ret(false);
+            ver = m[1];
+            channel = m[2];
+            return true;
+        }
+
+        struct listRow {
+            std::string name;
+            std::string ver;
+            std::string channel;
+            nbool installed;
+        };
 
         std::string _getNameOf(const std::string& ver, const std::string& channel) {
             return release::makeName(ver, channel, platform::getArch(), platform::getOs());
@@ -46,7 +67,7 @@ namespace by {
             report::fail(fmt, arg.c_str());
             return 2;
         }
-    }
+    } // namespace
 
     me::launcher(const std::string& home, downloadable& from): _home(home), _from(from) {}
 
@@ -68,24 +89,31 @@ namespace by {
     }
 
     nint me::list() {
-        const std::vector<std::string> installed = _getInstalled();
-        report::info("installed:");
-        if(installed.empty()) report::info("  (none)");
-        for(const std::string& name: installed)
-            report::info("%s %s", name == _config.getToolchain() ? "*" : " ", name.c_str());
-
-        report::info("available for %s-%s:", platform::getArch().c_str(), platform::getOs().c_str());
-        catalog list;
-        WHEN(!_fetch(list)) .ret((report::info("  (can't get the list)"), 0));
-
-        releases found = list.getFor(platform::getArch(), platform::getOs());
-        std::sort(found.begin(), found.end(),
-            [](const release& a, const release& b) { return verStela(a.ver) > verStela(b.ver); });
-        if(found.empty()) report::info("  (none)");
-        for(const release& r: found) {
-            nbool has = std::find(installed.begin(), installed.end(), r.name) != installed.end();
-            report::info("  %-16s%s", _toSpec(r).c_str(), has ? "installed" : "");
+        std::map<std::string, listRow> rows;
+        for(const std::string& name: _getInstalled()) {
+            std::string ver, channel;
+            if(_parseName(name, ver, channel)) rows[name] = {name, ver, channel, true};
         }
+        catalog list;
+        nbool online = _fetch(list);
+        if(online)
+            for(const release& r: list.getFor(platform::getArch(), platform::getOs()))
+                rows.emplace(r.name, listRow{r.name, r.ver, r.channel, false});
+
+        std::vector<listRow> sorted;
+        for(const auto& e: rows)
+            sorted.push_back(e.second);
+        std::sort(sorted.begin(), sorted.end(), [](const listRow& a, const listRow& b) {
+            WHEN(a.ver != b.ver) .ret(verStela(a.ver) > verStela(b.ver));
+            return a.channel < b.channel;
+        });
+
+        report::info("toolchains for %s-%s:", platform::getArch().c_str(), platform::getOs().c_str());
+        if(!online) report::info("  (can't get the list; showing the installed ones)");
+        if(sorted.empty()) report::info("  (none)");
+        for(const listRow& r: sorted)
+            report::info("%s %-16s%s", r.name == _config.getToolchain() ? "*" : " ", _toSpec(r.ver, r.channel).c_str(),
+                r.installed ? "installed" : "");
         return 0;
     }
 
