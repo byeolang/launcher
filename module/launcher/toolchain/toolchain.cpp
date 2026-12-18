@@ -19,7 +19,7 @@ namespace by {
 
         // the launcher's own commands come before any program, so no program can take their names.
         nbool _isReserved(const std::string& name) {
-            return name == HEADER || name == "list" || name == "install" || name == "use";
+            return name == HEADER || name == "list" || name == "install" || name == "use" || name == "remove";
         }
 
         // a program has to stay inside its toolchain folder.

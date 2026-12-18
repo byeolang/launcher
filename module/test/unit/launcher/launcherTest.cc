@@ -108,6 +108,26 @@ TEST_F(launcherTest, listShowsAnInstalledOneTheListDropped) {
     EXPECT_NE(out.find("* 0.2.13          installed"), std::string::npos);
 }
 
+TEST_F(launcherTest, removeDeletesOneNotInUse) {
+    addRelease("0.2.12");
+    addRelease("0.2.13");
+    publish();
+    ASSERT_EQ(run({"install", "0.2.12"}), 0);
+    installAndUse("0.2.13");
+    EXPECT_EQ(run({"remove", "0.2.12"}), 0);
+    EXPECT_EQ(listToolchains(), std::vector<std::string>{nameOf("0.2.13")});
+}
+
+TEST_F(launcherTest, removeRefusesTheOneInUseAndMissingOnes) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    EXPECT_EQ(run({"remove", "0.2.13"}), 1);
+    EXPECT_EQ(run({"remove", "0.2.12"}), 1);
+    EXPECT_EQ(run({"remove"}), 2);
+    EXPECT_EQ(listToolchains(), std::vector<std::string>{nameOf("0.2.13")});
+}
+
 TEST_F(launcherTest, refusesWhatACommandDoesntTake) {
     addRelease("0.2.13");
     publish();

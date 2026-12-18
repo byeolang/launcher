@@ -85,6 +85,7 @@ namespace by {
         WHEN(!req.error.empty()) .ret(_fail("%s", req.error));
         WHEN(req.command == "list") .ret(list());
         WHEN(req.command == "install") .ret(install(req.ver));
+        WHEN(req.command == "remove") .ret(remove(req.ver));
         return use(req.ver);
     }
 
@@ -145,6 +146,22 @@ namespace by {
         _config.setToolchain(name);
         WHEN(!_config.save(_getConfigPath())) .ret(1);
         report::info("using %s", name.c_str());
+        return 0;
+    }
+
+    nint me::remove(const std::string& spec) {
+        std::string ver, channel;
+        WHEN(!_parseSpec(spec, ver, channel)) .ret(2);
+        const std::string name = _getNameOf(ver, channel);
+        const fs::path dir = fs::path(_getToolchainsDir()) / name;
+        WHEN(!fs::exists(dir)) .ret((report::fail("%s isn't installed.", spec.c_str()), 1));
+        WHEN(name == _config.getToolchain())
+            .ret((report::fail("%s is in use; `byeol use` another one first.", spec.c_str()), 1));
+
+        std::error_code ec;
+        fs::remove_all(dir, ec);
+        WHEN(ec) .ret((report::fail("can't remove %s: %s", name.c_str(), ec.message().c_str()), 1));
+        report::info("removed %s", name.c_str());
         return 0;
     }
 
