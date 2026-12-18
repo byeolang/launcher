@@ -55,6 +55,12 @@ extern "C" {
 
     const char* curl_easy_strerror(CURLcode code) { return code == CURLE_OK ? "ok" : "faked curl error"; }
 
+    // no TLS backend, so curl.cpp sets no CA bundle against the fake.
+    curl_version_info_data* curl_version_info(CURLversion) {
+        static curl_version_info_data info = {};
+        return &info;
+    }
+
     // gmock can't take a va_list, so each option is unpacked here.
     //
     // the signature must match libcurl's, which puts an enum before the ellipsis.

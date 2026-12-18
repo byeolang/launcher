@@ -1,5 +1,6 @@
 #include "launcher/installer/curl.hpp"
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 
@@ -36,6 +37,26 @@ namespace by {
             std::string* dest = (std::string*) out;
             dest->append(ptr, size * nmemb);
             return size * nmemb;
+        }
+
+        // curl built on OpenSSL knows only the CA bundle path of the build machine, and linux
+        // distros keep theirs in different places. other TLS backends use the system store.
+        const nchar* _findCaBundle() {
+            static const nchar* const CANDIDATES[] = {
+                "/etc/ssl/certs/ca-certificates.crt", // debian, ubuntu, arch
+                "/etc/pki/tls/certs/ca-bundle.crt",   // fedora, rhel
+                "/etc/ssl/ca-bundle.pem",             // opensuse
+                "/etc/ssl/cert.pem"                   // alpine, macOS
+            };
+            const curl_version_info_data* info = curl_version_info(CURLVERSION_NOW);
+            WHEN(!info || !info->ssl_version || std::string(info->ssl_version).rfind("OpenSSL", 0) != 0) .ret(nullptr);
+            const nchar* env = std::getenv("SSL_CERT_FILE");
+            WHEN(env && *env) .ret(env);
+
+            std::error_code ec;
+            for(const nchar* path: CANDIDATES)
+                WHEN(std::filesystem::is_regular_file(path, ec)) .ret(path);
+            return nullptr;
         }
 
         // returning a length different from the consumed one is what makes curl abort
@@ -101,6 +122,8 @@ namespace by {
         curl_easy_setopt(_handle, CURLOPT_LOW_SPEED_LIMIT, (long) LOW_SPEED_LIMIT);
         curl_easy_setopt(_handle, CURLOPT_LOW_SPEED_TIME, (long) LOW_SPEED_TIME);
         curl_easy_setopt(_handle, CURLOPT_USERAGENT, USER_AGENT);
+        static const nchar* caBundle = _findCaBundle();
+        if(caBundle) curl_easy_setopt(_handle, CURLOPT_CAINFO, caBundle);
         curl_easy_setopt(_handle, CURLOPT_WRITEFUNCTION, onWrite);
         curl_easy_setopt(_handle, CURLOPT_WRITEDATA, sink);
 
