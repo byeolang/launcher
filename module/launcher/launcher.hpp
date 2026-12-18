@@ -8,6 +8,7 @@ namespace by {
 
     class catalog;
     class downloadable;
+    class launchStacker;
 
     /**
      * @ingroup launcher
@@ -38,6 +39,8 @@ namespace by {
         nint use(const std::string& spec);
         /** refuses the toolchain in use, so the launcher always has one to run. */
         nint remove(const std::string& spec);
+        /** lists the launcher's commands, then runs the core with a, which asks for its help. */
+        nint help(const launchStacker& stack, const args& a);
         /** runs the program a[0] names, or the core with all of a. */
         nint exec(const args& a);
 
@@ -47,6 +50,7 @@ namespace by {
         std::vector<std::string> _getInstalled() const;
         nbool _fetch(catalog& out);
         nbool _installLatest();
+        nint _run(const args& a);
 
     private:
         std::string _home;

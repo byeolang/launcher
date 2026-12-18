@@ -204,3 +204,38 @@ TEST_F(launcherTest, firstRunFailsWithoutTheList) {
     EXPECT_EQ(run({"hello.by"}), 1);
     EXPECT_TRUE(listToolchains().empty());
 }
+
+TEST_F(launcherTest, helpListsTheCommandsThenAsksTheCore) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    ::testing::internal::CaptureStdout();
+    EXPECT_EQ(run({"--help"}), 7);
+    std::string out = ::testing::internal::GetCapturedStdout();
+    EXPECT_NE(out.find("install <version>"), std::string::npos);
+    EXPECT_NE(out.find("-h, --help"), std::string::npos);
+    EXPECT_NE(out.find(nameOf("0.2.13") + ":"), std::string::npos);
+    EXPECT_EQ(read(home / "ran-byeol.txt"), "--help\n");
+
+    EXPECT_EQ(run({"-h"}), 7);
+    EXPECT_EQ(read(home / "ran-byeol.txt"), "-h\n");
+}
+
+TEST_F(launcherTest, helpDoesntInstallAnything) {
+    addRelease("0.2.13");
+    publish();
+    ::testing::internal::CaptureStdout();
+    EXPECT_EQ(run({"--help"}), 0);
+    std::string out = ::testing::internal::GetCapturedStdout();
+    EXPECT_NE(out.find("no toolchain is in use"), std::string::npos);
+    EXPECT_TRUE(listToolchains().empty());
+}
+
+TEST_F(launcherTest, helpTakesNothingMore) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    EXPECT_EQ(run({"--help", "list"}), 2);
+    EXPECT_EQ(run({"x.by", "--help"}), 7);
+    EXPECT_EQ(read(home / "ran-byeol.txt"), "x.by --help\n");
+}

@@ -75,6 +75,7 @@ The launcher ships as `byeol`. It keeps `config.stela` and `toolchains/` in its 
     byeol list                  # installed toolchains, and the ones you can get
     byeol install 0.2.13        # a release; 0.2.13-stable for another channel
     byeol use 0.2.13            # makes it the active toolchain
+    byeol --help                # these commands, then the active toolchain's help
     byeol fmt a.by              # a program the active toolchain names gets the rest
     byeol hello.by              # anything else goes to the toolchain's byeol
 

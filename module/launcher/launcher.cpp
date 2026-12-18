@@ -1,5 +1,6 @@
 #include "launcher/launcher.hpp"
 #include "launcher/catalog/catalog.hpp"
+#include "launcher/flag/helpFlag.hpp"
 #include "launcher/flag/launchStacker.hpp"
 #include "launcher/installer/downloadable.hpp"
 #include "launcher/installer/installer.hpp"
@@ -86,6 +87,7 @@ namespace by {
         WHEN(req.command == "list") .ret(list());
         WHEN(req.command == "install") .ret(install(req.ver));
         WHEN(req.command == "remove") .ret(remove(req.ver));
+        WHEN(req.command == helpFlag::NAME) .ret(help(stack, a));
         return use(req.ver);
     }
 
@@ -165,9 +167,28 @@ namespace by {
         return 0;
     }
 
+    nint me::help(const launchStacker& stack, const args& a) {
+        report::info("usage: byeol <command>");
+        report::info("       byeol [<program>] <args...>    the toolchain in use runs everything else.");
+        report::info("\ncommands:");
+        for(const flag* f: stack.getFlags()) {
+            const std::string name = f->getName() + std::string(f->getArgCount() > 0 ? " <version>" : "");
+            report::info("  %-20s%s", name.c_str(), f->getDescription());
+        }
+
+        // help shouldn't download anything, so it doesn't install the latest like exec() does.
+        const std::string& name = _config.getToolchain();
+        WHEN(name.empty()) .ret((report::info("\nno toolchain is in use; its help comes once one is."), 0));
+        report::info("\n%s:", name.c_str());
+        return _run(a);
+    }
+
     nint me::exec(const args& a) {
         WHEN(_getInstalled().empty() && !_installLatest()) .ret(1);
+        return _run(a);
+    }
 
+    nint me::_run(const args& a) {
         const std::string& name = _config.getToolchain();
         WHEN(name.empty()) .ret((report::fail("no toolchain is in use; run `byeol use <version>`."), 1));
         toolchain chain;
