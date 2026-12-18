@@ -1,6 +1,7 @@
 #include "launcher/config.hpp"
 #include "launcher/report.hpp"
 
+#include <stela/ast/defStela.hpp>
 #include <stela/ast/strStela.hpp>
 #include <stela/parser/stelaParser.hpp>
 #include <stela/visitor/writer/stelaWriter.hpp>
@@ -18,7 +19,8 @@ namespace by {
 
     const std::string me::DEFAULT_LIST_URL = "https://raw.githubusercontent.com/byeolang/index/main/toolchains.stela";
 
-    me::config(): _root(stelaParser().parse("")) {}
+    // parsing nothing gives no root, so a launcher without config.stela builds its own to save.
+    me::config(): _root(new defStela("root")) {}
 
     nbool me::load(const std::string& path) {
         std::error_code ec;

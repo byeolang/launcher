@@ -53,6 +53,15 @@ TEST_F(launcherTest, useKeepsTheRestOfTheConfig) {
     EXPECT_NE(active().find(LIST_URL), std::string::npos);
 }
 
+TEST_F(launcherTest, useWritesAConfigWhenThereIsNone) {
+    addRelease("0.2.13");
+    publish();
+    ASSERT_EQ(run({"install", "0.2.13"}), 0);
+    fs::remove(home / "config.stela");
+    EXPECT_EQ(run({"use", "0.2.13"}), 0);
+    EXPECT_NE(active().find("toolchain := \"" + nameOf("0.2.13") + "\""), std::string::npos);
+}
+
 TEST_F(launcherTest, useNeedsAnInstalledOne) {
     addRelease("0.2.13");
     publish();
