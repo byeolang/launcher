@@ -25,8 +25,8 @@ FetchContent_Declare(
     flagStacker_dep
     SOURCE_SUBDIR build
     GIT_REPOSITORY https://github.com/byeolang/flagStacker/
-    GIT_TAG v0.1.8
-    GIT_SHALLOW TRUE)
+    GIT_TAG 919494285852b2ffa3251e2c117bf7483bff274f
+    GIT_SHALLOW FALSE)
 FetchContent_MakeAvailable(flagStacker_dep)
 
 # minizip-ng (ZIP extraction, bundles zlib automatically)

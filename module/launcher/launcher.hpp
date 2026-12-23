@@ -47,11 +47,8 @@ namespace by {
         /** runs the program a[0] names, or the core with all of a. */
         nint runToolchain(const args& a);
 
-        const flags& getFlags() const;
         /** @return the name of the toolchain in use, empty when none is. */
         const std::string& getToolchain() const;
-        /** what @ref run returns; the flag that ran a command sets it. */
-        void setExitCode(nint code);
 
     private:
         std::string _getToolchainsDir() const;
@@ -65,6 +62,5 @@ namespace by {
         downloadable& _from;
         config _config;
         launchStacker _stacker;
-        nint _exitCode = 0;
     };
 } // namespace by

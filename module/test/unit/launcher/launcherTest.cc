@@ -263,7 +263,7 @@ TEST_F(launcherTest, wrongArgumentsShowTheUsageOfThatCommand) {
     ::testing::internal::CaptureStderr();
     EXPECT_EQ(run({"install"}), 2);
     std::string err = ::testing::internal::GetCapturedStderr();
-    EXPECT_NE(err.find("usage: byeol install <version>\n"), std::string::npos);
+    EXPECT_NE(err.find("missing argument: `install <version>`"), std::string::npos);
 }
 
 TEST_F(launcherTest, anEmptyLineGoesToTheCore) {

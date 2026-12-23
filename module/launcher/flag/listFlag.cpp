@@ -5,7 +5,7 @@ namespace by {
 
     BY(DEF_ME(listFlag))
 
-    me::listFlag(launcher& l): super(l) {}
+    me::listFlag(launcher& l): _launcher(l) {}
 
     const nchar* me::getName() const { return "list"; }
 
@@ -16,5 +16,5 @@ namespace by {
         return inner;
     }
 
-    me::res me::_onTake(const flagArgs&) const { return _exit(_getLauncher().list()); }
+    cmdResult me::run(const flagArgs&, stacker&) { return cmdResult::exit(_launcher.list()); }
 }

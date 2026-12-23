@@ -1,27 +1,31 @@
 /** @file */
 #pragma once
 
-#include "launcher/flag/commandFlag.hpp"
+#include "launcher/common.hpp"
 
 namespace by {
+
+    class launcher;
 
     /**
      * @ingroup launcher
      * @brief `-h` and `--help`: the launcher's commands, then the toolchain's own help
      * @details the same words the core's help takes, so a user asks one `byeol` for both.
      */
-    class helpFlag: public commandFlag {
-        BY(ME(helpFlag, commandFlag))
+    class launchHelpFlag: public helpFlag {
+        BY(ME(launchHelpFlag, helpFlag))
 
     public:
-        helpFlag(launcher& l);
+        launchHelpFlag(launcher& l);
 
     public:
-        const nchar* getName() const override;
         const nchar* getDescription() const override;
+        cmdResult run(const flagArgs& tray, stacker& s) override;
 
     protected:
         const strings& _getRegExpr() const override;
-        res _onTake(const flagArgs& tray) const override;
+
+    private:
+        launcher& _launcher;
     };
 }

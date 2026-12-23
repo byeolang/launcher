@@ -1,9 +1,11 @@
 /** @file */
 #pragma once
 
-#include "launcher/flag/commandFlag.hpp"
+#include "launcher/common.hpp"
 
 namespace by {
+
+    class launcher;
 
     /**
      * @ingroup launcher
@@ -11,8 +13,8 @@ namespace by {
      * @details matches anything, so it has to be the last flag. it takes the whole line: an
      *          option in it belongs to the toolchain, even one the launcher also has.
      */
-    class toolchainFlag: public commandFlag {
-        BY(ME(toolchainFlag, commandFlag))
+    class toolchainFlag: public command {
+        BY(ME(toolchainFlag, command))
 
     public:
         toolchainFlag(launcher& l);
@@ -21,9 +23,12 @@ namespace by {
         const nchar* getName() const override;
         const nchar* getDescription() const override;
         res take(flagArgs& a, stacker& s) override;
+        cmdResult run(const flagArgs& tray, stacker& s) override;
 
     protected:
         const strings& _getRegExpr() const override;
-        res _onTake(const flagArgs& tray) const override;
+
+    private:
+        launcher& _launcher;
     };
 }

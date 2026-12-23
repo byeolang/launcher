@@ -1,16 +1,18 @@
 /** @file */
 #pragma once
 
-#include "launcher/flag/commandFlag.hpp"
+#include "launcher/common.hpp"
 
 namespace by {
+
+    class launcher;
 
     /**
      * @ingroup launcher
      * @brief `remove <version>`: deletes a toolchain
      */
-    class removeFlag: public commandFlag {
-        BY(ME(removeFlag, commandFlag))
+    class removeFlag: public command {
+        BY(ME(removeFlag, command))
 
     public:
         removeFlag(launcher& l);
@@ -19,9 +21,12 @@ namespace by {
         const nchar* getName() const override;
         const nchar* getDescription() const override;
         ncnt getArgCount() const override;
+        cmdResult run(const flagArgs& tray, stacker& s) override;
 
     protected:
         const strings& _getRegExpr() const override;
-        res _onTake(const flagArgs& tray) const override;
+
+    private:
+        launcher& _launcher;
     };
 }

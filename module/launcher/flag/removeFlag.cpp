@@ -5,7 +5,7 @@ namespace by {
 
     BY(DEF_ME(removeFlag))
 
-    me::removeFlag(launcher& l): super(l) {}
+    me::removeFlag(launcher& l): _launcher(l) {}
 
     const nchar* me::getName() const { return "remove <version>"; }
 
@@ -18,5 +18,5 @@ namespace by {
         return inner;
     }
 
-    me::res me::_onTake(const flagArgs& tray) const { return _exit(_getLauncher().remove(tray[1])); }
+    cmdResult me::run(const flagArgs& tray, stacker&) { return cmdResult::exit(_launcher.remove(tray[1])); }
 }

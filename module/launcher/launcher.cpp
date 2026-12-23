@@ -62,18 +62,10 @@ namespace by {
 
     nint me::run(const args& a) {
         WHEN(!_config.load(_getConfigPath())) .ret(1);
-        // stacker takes nothing from an empty line, but the core still has to run.
-        WHEN(a.empty()) .ret(exec(a));
-        flagArgs line(a);
-        _stacker.take(line);
-        return _exitCode;
+        return _stacker.run(a);
     }
 
-    const flags& me::getFlags() const { return _stacker.getFlags(); }
-
     const std::string& me::getToolchain() const { return _config.getToolchain(); }
-
-    void me::setExitCode(nint code) { _exitCode = code; }
 
     nint me::list() {
         std::map<std::string, listRow> rows;

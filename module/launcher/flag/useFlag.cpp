@@ -5,7 +5,7 @@ namespace by {
 
     BY(DEF_ME(useFlag))
 
-    me::useFlag(launcher& l): super(l) {}
+    me::useFlag(launcher& l): _launcher(l) {}
 
     const nchar* me::getName() const { return "use <version>"; }
 
@@ -18,5 +18,5 @@ namespace by {
         return inner;
     }
 
-    me::res me::_onTake(const flagArgs& tray) const { return _exit(_getLauncher().use(tray[1])); }
+    cmdResult me::run(const flagArgs& tray, stacker&) { return cmdResult::exit(_launcher.use(tray[1])); }
 }

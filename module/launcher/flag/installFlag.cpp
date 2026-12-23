@@ -5,7 +5,7 @@ namespace by {
 
     BY(DEF_ME(installFlag))
 
-    me::installFlag(launcher& l): super(l) {}
+    me::installFlag(launcher& l): _launcher(l) {}
 
     const nchar* me::getName() const { return "install <version>"; }
 
@@ -18,5 +18,5 @@ namespace by {
         return inner;
     }
 
-    me::res me::_onTake(const flagArgs& tray) const { return _exit(_getLauncher().install(tray[1])); }
+    cmdResult me::run(const flagArgs& tray, stacker&) { return cmdResult::exit(_launcher.install(tray[1])); }
 }
