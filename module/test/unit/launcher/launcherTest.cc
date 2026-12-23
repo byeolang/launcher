@@ -250,11 +250,28 @@ TEST_F(launcherTest, helpDoesntInstallAnything) {
     EXPECT_TRUE(listToolchains().empty());
 }
 
-TEST_F(launcherTest, helpTakesNothingMore) {
+TEST_F(launcherTest, helpWinsOverTheCommandsOfTheLauncher) {
     addRelease("0.2.13");
     publish();
     installAndUse("0.2.13");
-    EXPECT_EQ(run({"--help", "list"}), 2);
+    const std::vector<args> all = {
+        {"--help", "list"},
+        {"list", "--help"},
+        {"install", "--help"},
+        {"remove", "0.2.13", "--help"}
+    };
+    for(const args& a: all) {
+        fs::remove(home / "ran-byeol.txt");
+        EXPECT_EQ(run(a), 7);
+        EXPECT_EQ(read(home / "ran-byeol.txt"), "--help\n");
+    }
+    EXPECT_EQ(listToolchains(), std::vector<std::string>{nameOf("0.2.13")});
+}
+
+TEST_F(launcherTest, helpAfterAProgramIsForThatProgram) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
     EXPECT_EQ(run({"x.by", "--help"}), 7);
     EXPECT_EQ(read(home / "ran-byeol.txt"), "x.by --help\n");
 }
