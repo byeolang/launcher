@@ -1,35 +1,32 @@
 /** @file */
 #pragma once
 
-#include "launcher/flag/launchRequest.hpp"
+#include "launcher/common.hpp"
 
 namespace by {
 
+    class launcher;
+
     /**
      * @ingroup launcher
-     * @brief a launcher command such as `install <version>`
+     * @brief base of the flags that each run one command of the launcher
+     * @details a command owns the whole line, so what it doesn't take is refused before it runs.
      */
     class commandFlag: public flag {
         BY(ME(commandFlag, flag))
 
     public:
-        /** @param argCount how many arguments follow the command name. */
-        commandFlag(const std::string& name, ncnt argCount, const std::string& description, launchRequest& req);
+        commandFlag(launcher& l);
 
     public:
-        const nchar* getName() const override;
-        const nchar* getDescription() const override;
-        ncnt getArgCount() const override;
+        res take(flagArgs& a, stacker& s) override;
 
     protected:
-        const strings& _getRegExpr() const override;
-        res _onTake(const flagArgs& tray) const override;
+        launcher& _getLauncher() const;
+        /** ends the launcher with code. */
+        res _exit(nint code) const;
 
     private:
-        std::string _name;
-        ncnt _argCount;
-        std::string _description;
-        strings _regExpr;
-        launchRequest& _req;
+        launcher& _launcher;
     };
 }

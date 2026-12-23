@@ -1,7 +1,5 @@
 #include "launcher/launcher.hpp"
 #include "launcher/catalog/catalog.hpp"
-#include "launcher/flag/helpFlag.hpp"
-#include "launcher/flag/launchStacker.hpp"
 #include "launcher/installer/downloadable.hpp"
 #include "launcher/installer/installer.hpp"
 #include "launcher/platform.hpp"
@@ -58,38 +56,24 @@ namespace by {
         std::string _getNameOf(const std::string& ver, const std::string& channel) {
             return release::makeName(ver, channel, platform::getArch(), platform::getOs());
         }
-
-        nint _usage(const std::string& command) {
-            report::fail("usage: byeol %s <version>", command.c_str());
-            return 2;
-        }
-
-        nint _fail(const nchar* fmt, const std::string& arg) {
-            report::fail(fmt, arg.c_str());
-            return 2;
-        }
     } // namespace
 
-    me::launcher(const std::string& home, downloadable& from): _home(home), _from(from) {}
+    me::launcher(const std::string& home, downloadable& from): _home(home), _from(from), _stacker(*this) {}
 
     nint me::run(const args& a) {
         WHEN(!_config.load(_getConfigPath())) .ret(1);
-        launchRequest req;
-        launchStacker stack(req);
-        // only a launcher command at the front makes the line ours; the rest goes to the toolchain.
-        const flag& command = (a.empty() ? nullptr : stack.getCommand(a[0])) OR.ret(exec(a));
-        WHEN(a.size() < 1 + command.getArgCount()) .ret(_usage(a[0]));
-
-        flagArgs rest(a);
-        stack.take(rest);
-        WHEN(!rest.empty()) .ret(_fail("unexpected `%s`.", rest[0]));
-        WHEN(!req.error.empty()) .ret(_fail("%s", req.error));
-        WHEN(req.command == "list") .ret(list());
-        WHEN(req.command == "install") .ret(install(req.ver));
-        WHEN(req.command == "remove") .ret(remove(req.ver));
-        WHEN(req.command == helpFlag::NAME) .ret(help(stack, a));
-        return use(req.ver);
+        // stacker takes nothing from an empty line, but the core still has to run.
+        WHEN(a.empty()) .ret(exec(a));
+        flagArgs line(a);
+        _stacker.take(line);
+        return _exitCode;
     }
+
+    const flags& me::getFlags() const { return _stacker.getFlags(); }
+
+    const std::string& me::getToolchain() const { return _config.getToolchain(); }
+
+    void me::setExitCode(nint code) { _exitCode = code; }
 
     nint me::list() {
         std::map<std::string, listRow> rows;
@@ -171,29 +155,12 @@ namespace by {
         return 0;
     }
 
-    nint me::help(const launchStacker& stack, const args& a) {
-        report::info("usage: byeol <command>");
-        report::info("       byeol [<program>] <args...>    the toolchain in use runs everything else.");
-        report::info("\ncommands:");
-        for(const flag* f: stack.getFlags()) {
-            const std::string name = f->getName() + std::string(f->getArgCount() > 0 ? " <version>" : "");
-            report::info("  %-20s%s", name.c_str(), f->getDescription());
-        }
-
-        // help shouldn't download anything, so it doesn't install the latest like exec() does.
-        const std::string& name = _config.getToolchain();
-        WHEN(name.empty())
-            .ret((report::info("\nno toolchain is in use; `byeol use <version>` adds its help here."), 0));
-        report::info("\n%s:", name.c_str());
-        return _run(a);
-    }
-
     nint me::exec(const args& a) {
         WHEN(_getInstalled().empty() && !_installLatest()) .ret(1);
-        return _run(a);
+        return runToolchain(a);
     }
 
-    nint me::_run(const args& a) {
+    nint me::runToolchain(const args& a) {
         const std::string& name = _config.getToolchain();
         WHEN(name.empty()) .ret((report::fail("no toolchain is in use; run `byeol use <version>`."), 1));
         toolchain chain;

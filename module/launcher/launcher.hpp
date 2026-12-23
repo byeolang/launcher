@@ -2,13 +2,13 @@
 #pragma once
 
 #include "launcher/config.hpp"
+#include "launcher/flag/launchStacker.hpp"
 #include "launcher/toolchain/toolchain.hpp"
 
 namespace by {
 
     class catalog;
     class downloadable;
-    class launchStacker;
 
     /**
      * @ingroup launcher
@@ -42,10 +42,16 @@ namespace by {
         nint use(const std::string& spec);
         /** refuses the toolchain in use, so the launcher always has one to run. */
         nint remove(const std::string& spec);
-        /** lists the launcher's commands, then runs the core with a, which asks for its help. */
-        nint help(const launchStacker& stack, const args& a);
-        /** runs the program a[0] names, or the core with all of a. */
+        /** installs the latest release first when there is none, then does @ref runToolchain. */
         nint exec(const args& a);
+        /** runs the program a[0] names, or the core with all of a. */
+        nint runToolchain(const args& a);
+
+        const flags& getFlags() const;
+        /** @return the name of the toolchain in use, empty when none is. */
+        const std::string& getToolchain() const;
+        /** what @ref run returns; the flag that ran a command sets it. */
+        void setExitCode(nint code);
 
     private:
         std::string _getToolchainsDir() const;
@@ -53,11 +59,12 @@ namespace by {
         std::vector<std::string> _getInstalled() const;
         nbool _fetch(catalog& out);
         nbool _installLatest();
-        nint _run(const args& a);
 
     private:
         std::string _home;
         downloadable& _from;
         config _config;
+        launchStacker _stacker;
+        nint _exitCode = 0;
     };
 } // namespace by

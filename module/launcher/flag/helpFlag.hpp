@@ -14,15 +14,14 @@ namespace by {
         BY(ME(helpFlag, commandFlag))
 
     public:
-        static constexpr const nchar* NAME = "help";
-
-    public:
-        helpFlag(launchRequest& req);
+        helpFlag(launcher& l);
 
     public:
         const nchar* getName() const override;
+        const nchar* getDescription() const override;
 
     protected:
         const strings& _getRegExpr() const override;
+        res _onTake(const flagArgs& tray) const override;
     };
 }

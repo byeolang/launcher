@@ -1,24 +1,23 @@
 #include "launcher/flag/commandFlag.hpp"
+#include "launcher/launcher.hpp"
+#include "launcher/report.hpp"
 
 namespace by {
 
     BY(DEF_ME(commandFlag))
 
-    me::commandFlag(const std::string& name, ncnt argCount, const std::string& description, launchRequest& req):
-        _name(name), _argCount(argCount), _description(description), _regExpr{"^" + name + "$"}, _req(req) {}
+    me::commandFlag(launcher& l): _launcher(l) {}
 
-    const nchar* me::getName() const { return _name.c_str(); }
+    me::res me::take(flagArgs& a, stacker& s) {
+        WHEN(!canTake(a[0])) .ret(NOT_MATCH);
+        WHEN(a.size() != 1 + getArgCount()) .ret((report::fail("usage: byeol %s", getName()), _exit(2)));
+        return super::take(a, s);
+    }
 
-    const nchar* me::getDescription() const { return _description.c_str(); }
+    launcher& me::_getLauncher() const { return _launcher; }
 
-    ncnt me::getArgCount() const { return _argCount; }
-
-    const strings& me::_getRegExpr() const { return _regExpr; }
-
-    me::res me::_onTake(const flagArgs& tray) const {
-        WHEN(!_req.command.empty()) .ret((_req.error = "give one command at a time.", MATCH));
-        _req.command = _name;
-        if(_argCount > 0) _req.ver = tray[1];
-        return MATCH;
+    me::res me::_exit(nint code) const {
+        _launcher.setExitCode(code);
+        return EXIT_PROGRAM;
     }
 }

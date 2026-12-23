@@ -258,3 +258,18 @@ TEST_F(launcherTest, helpTakesNothingMore) {
     EXPECT_EQ(run({"x.by", "--help"}), 7);
     EXPECT_EQ(read(home / "ran-byeol.txt"), "x.by --help\n");
 }
+
+TEST_F(launcherTest, wrongArgumentsShowTheUsageOfThatCommand) {
+    ::testing::internal::CaptureStderr();
+    EXPECT_EQ(run({"install"}), 2);
+    std::string err = ::testing::internal::GetCapturedStderr();
+    EXPECT_NE(err.find("usage: byeol install <version>\n"), std::string::npos);
+}
+
+TEST_F(launcherTest, anEmptyLineGoesToTheCore) {
+    addRelease("0.2.13");
+    publish();
+    installAndUse("0.2.13");
+    EXPECT_EQ(run({}), 7);
+    EXPECT_EQ(read(home / "ran-byeol.txt"), "\n");
+}
