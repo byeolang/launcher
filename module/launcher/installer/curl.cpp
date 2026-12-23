@@ -64,7 +64,7 @@ namespace by {
         std::size_t _onWriteToFile(nchar* ptr, std::size_t size, std::size_t nmemb, void* out) {
             std::ofstream* dest = (std::ofstream*) out;
             dest->write(ptr, (std::streamsize)(size * nmemb));
-            if(!*dest) return 0;
+            WHEN(!*dest) .ret(0);
             return size * nmemb;
         }
     } // namespace

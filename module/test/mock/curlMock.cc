@@ -16,7 +16,7 @@ namespace by {
     curlMock* curlMock::get() { return _bound; }
 
     nbool curlMock::pump(const std::string& content) {
-        if(!opts.onWrite) return false;
+        WHEN(!opts.onWrite) .ret(false);
 
         // a size of 1 makes nmemb the byte count, as libcurl does for a body.
         std::size_t took = opts.onWrite((nchar*) content.data(), 1, content.size(), opts.sink);
@@ -38,13 +38,13 @@ extern "C" {
 
     CURL* curl_easy_init() {
         by::curlMock* mock = by::curlMock::get();
-        if(!mock) return nullptr;
+        WHEN(!mock) .ret(nullptr);
         return mock->easyInit();
     }
 
     CURLcode curl_easy_perform(CURL* handle) {
         by::curlMock* mock = by::curlMock::get();
-        if(!mock) return CURLE_FAILED_INIT;
+        WHEN(!mock) .ret(CURLE_FAILED_INIT);
         return mock->easyPerform(handle);
     }
 
@@ -75,7 +75,7 @@ extern "C" {
 #endif
     CURLcode curl_easy_setopt(CURL*, CURLoption option, ...) {
         by::curlMock* mock = by::curlMock::get();
-        if(!mock) return CURLE_FAILED_INIT;
+        WHEN(!mock) .ret(CURLE_FAILED_INIT);
 
         va_list args;
         va_start(args, option);
