@@ -58,12 +58,9 @@ namespace by {
         }
     } // namespace
 
-    me::launcher(const std::string& home, downloadable& from): _home(home), _from(from), _stacker(*this) {}
+    me::launcher(const std::string& home, downloadable& from): _home(home), _from(from) {}
 
-    nint me::run(const args& a) {
-        WHEN(!_config.load(_getConfigPath())) .ret(1);
-        return _stacker.run(a);
-    }
+    nbool me::load() { return _config.load(_getConfigPath()); }
 
     const std::string& me::getToolchain() const { return _config.getToolchain(); }
 

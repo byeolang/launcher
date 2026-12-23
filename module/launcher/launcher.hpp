@@ -2,7 +2,6 @@
 #pragma once
 
 #include "launcher/config.hpp"
-#include "launcher/flag/launchStacker.hpp"
 #include "launcher/toolchain/toolchain.hpp"
 
 namespace by {
@@ -12,12 +11,18 @@ namespace by {
 
     /**
      * @ingroup launcher
-     * @brief the `byeol` command: manages toolchains and hands every other command to one
+     * @brief manages toolchains and runs their programs
      * @details home is the launcher's own folder. it holds config.stela and toolchains/.
+     *          it knows nothing of the command line: @ref launchStacker reads that and calls this.
      * @code
      *  curlDownloader net;
-     *  return launcher(home, net).run(args);
+     *  launcher l(home, net);
+     *  WHEN(!l.load()) .ret(1);
+     *  return launchStacker(l).run(args);
      * @endcode
+     *
+     * the functions that give a nint tell the user what happened, and return the exit code for the
+     * process.
      */
     class launcher {
         BY(ME(launcher))
@@ -30,8 +35,8 @@ namespace by {
         launcher(const std::string& home, downloadable& from);
 
     public:
-        /** @return the exit code for the process. */
-        nint run(const args& a);
+        /** reads config.stela. call it before anything else. @return false when it is broken. */
+        nbool load();
 
         nint list();
         /**
@@ -61,6 +66,5 @@ namespace by {
         std::string _home;
         downloadable& _from;
         config _config;
-        launchStacker _stacker;
     };
 } // namespace by

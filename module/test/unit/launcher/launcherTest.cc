@@ -1,11 +1,16 @@
 #include "fixture/toolchainFixture.hpp"
+#include "launcher/flag/launchStacker.hpp"
 #include "launcher/launcher.hpp"
 
 using namespace by;
 
 namespace {
     struct launcherTest: public toolchainFixture {
-        nint run(const args& a) { return launcher(home.string(), net).run(a); }
+        nint run(const args& a) {
+            launcher l(home.string(), net);
+            WHEN(!l.load()) .ret(1);
+            return launchStacker(l).run(a);
+        }
 
         std::string active() { return read(home / "config.stela"); }
 
