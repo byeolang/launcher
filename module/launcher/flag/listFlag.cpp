@@ -16,5 +16,5 @@ namespace by {
         return inner;
     }
 
-    cmdResult me::run(const flagArgs&, stacker&) { return cmdResult::exit(_launcher.list()); }
+    cmdRes me::run(const flagArgs&, stacker&) { return cmdRes::exit(_launcher.list()); }
 }

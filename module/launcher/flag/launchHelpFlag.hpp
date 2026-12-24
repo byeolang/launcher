@@ -20,7 +20,7 @@ namespace by {
 
     public:
         const nchar* getDescription() const override;
-        cmdResult run(const flagArgs& tray, stacker& s) override;
+        cmdRes run(const flagArgs& tray, stacker& s) override;
 
     protected:
         const strings& _getRegExpr() const override;

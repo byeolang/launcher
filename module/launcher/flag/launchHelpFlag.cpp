@@ -16,15 +16,15 @@ namespace by {
         return inner;
     }
 
-    cmdResult me::run(const flagArgs& tray, stacker& s) {
+    cmdRes me::run(const flagArgs& tray, stacker& s) {
         report::info("%s", super::run(tray, s).getMessage().c_str());
 
         // help shouldn't download anything, so it doesn't install the latest like exec() does.
         const std::string& name = _launcher.getToolchain();
         WHEN(name.empty())
-            .ret((report::info("no toolchain is in use; `byeol use <version>` adds its help here."),
-                cmdResult::success()));
+            .ret(
+                (report::info("no toolchain is in use; `byeol use <version>` adds its help here."), cmdRes::success()));
         report::info("%s:", name.c_str());
-        return cmdResult::exit(_launcher.runToolchain(tray));
+        return cmdRes::exit(_launcher.runToolchain(tray));
     }
 }

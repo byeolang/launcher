@@ -21,7 +21,7 @@ namespace by {
         const nchar* getName() const override;
         const nchar* getDescription() const override;
         ncnt getArgCount() const override;
-        cmdResult run(const flagArgs& tray, stacker& s) override;
+        cmdRes run(const flagArgs& tray, stacker& s) override;
 
     protected:
         const strings& _getRegExpr() const override;

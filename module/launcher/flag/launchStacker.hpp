@@ -19,7 +19,7 @@ namespace by {
 
     protected:
         void _initFlags(flags& tray) const override;
-        cmdResult _onNoCommand() override;
+        cmdRes _onNoCommand() override;
 
     private:
         launcher& _launcher;

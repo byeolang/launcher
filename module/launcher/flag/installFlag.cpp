@@ -18,5 +18,5 @@ namespace by {
         return inner;
     }
 
-    cmdResult me::run(const flagArgs& tray, stacker&) { return cmdResult::exit(_launcher.install(tray[1])); }
+    cmdRes me::run(const flagArgs& tray, stacker&) { return cmdRes::exit(_launcher.install(tray[1])); }
 }

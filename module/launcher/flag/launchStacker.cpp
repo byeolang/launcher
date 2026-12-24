@@ -24,5 +24,5 @@ namespace by {
         tray.push_back(new toolchainFlag(_launcher));
     }
 
-    cmdResult me::_onNoCommand() { return cmdResult::exit(_launcher.exec({})); }
+    cmdRes me::_onNoCommand() { return cmdRes::exit(_launcher.exec({})); }
 }
